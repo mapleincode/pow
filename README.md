@@ -140,18 +140,27 @@ VALUES
 
 
 
-## 配置 config.js
+## 技术栈
 
-复制 `config.js.default`  > `config.js`
+- **后端**: Node.js + Koa 2 + koa-session / koa-body / koa-static
+- **ORM / 数据库**: Toshihiko（MySQL，`mysql2` 驱动）
+- **定时任务**: node-cron（`crontab.js`，临期/过期通知）
+- **通知**: 钉钉机器人（`wm-dt-robot`）、Chanify
+- **前端**: 独立构建后产物放入 `server/public`（见 `client/`）
+
+## 配置本地凭据（config.local.js）
+
+> 真实凭据存放在**未跟踪**的本地文件 `server/config.local.js`（已被 `.gitignore` 忽略）。
+> 仓库只提供模板 `server/config.js.default`。`server/config.js` 仅负责加载本地配置，缺失时会**显式报错**，不会回退到硬编码凭据。
+
+复制模板为本地配置并填写真实值：
 
 ```bash
-cp server/config.js.default server/config.js
-vim config.js
+cp server/config.js.default server/config.local.js
+vim server/config.local.js
 ```
 
-
-
-修改 `config.js`
+修改 `server/config.local.js`：
 
 ```js
 module.exports = {
@@ -159,6 +168,8 @@ module.exports = {
     host: '0.0.0.0',
     port: 8002 // 监听端口
   },
+  // 会话签名密钥，必填，请填入随机值（如 crypto.randomBytes(32).toString('hex')）
+  appKeys: ['<random-session-signing-key>'],
   mysql: {
     arku: { // mysql 配置 p.s. arku 字段目前暂不支持修改
       host: '127.0.0.1',
@@ -169,8 +180,8 @@ module.exports = {
     }
   },
   dtRobot: { // 钉钉机器人配置
-    token: 'token',
-    secret: 'secret'
+    token: '<your-dingtalk-token>',
+    secret: '<your-dingtalk-secret>'
   },
   chanify: { // chanify 配置
     enable: false,
@@ -179,6 +190,8 @@ module.exports = {
 }
 ```
 
+> **安全提示**：`appKeys` 缺失或为空时应用启动会直接报错。请勿将真实密码 / token / 密钥提交到仓库。
+
 
 
 > chanify:  参考 [github.com/chanify/chanify/blob/main/README-zh_CN.md](http://github.com/chanify/chanify/blob/main/README-zh_CN.md)。
@@ -186,6 +199,19 @@ module.exports = {
 > 默认可以不配置
 
 
+
+## API 概览
+
+路由定义见 `server/router.js`；写接口（POST/PUT/DELETE `/repo/item`）需要登录会话（`loginCheck`），读取接口默认开放：
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/repo/list` | 物品列表（支持 `keyword` 搜索、分页、排序） |
+| POST | `/repo/item` | 新增物品 |
+| PUT | `/repo/item` | 修改物品 |
+| DELETE | `/repo/item` | 删除物品 |
+
+定时任务 `crontab.js` 每天 9-23 点每 10 分钟扫描临期/过期物品并推送通知。
 
 ## 安装
 
