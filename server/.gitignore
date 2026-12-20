@@ -111,4 +111,5 @@ package.json-lock
 public/*
 !public/!favicon.ico
 
-config.js
+# 本地真实凭据配置（config.js 为跟踪的加载器，不含秘密）
+config.local.js

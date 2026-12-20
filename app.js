@@ -24,7 +24,11 @@ const onError = require('./server/middleware/json-body-on-error');
 const sessionConfig = require('./server/middleware/session-config');
 const loginCheck = require('./server/middleware/login-check');
 
-app.keys = ['diwiojsahgciwiowioowlsl'];
+// 会话签名密钥来自未跟踪本地配置，缺失时显式报错
+if (!Array.isArray(config.appKeys) || !config.appKeys.length) {
+  throw new Error('配置缺失: appKeys，请在 server/config.local.js 中配置会话签名密钥');
+}
+app.keys = config.appKeys;
 
 app.context.logger = logger;
 onerror(app, onError);

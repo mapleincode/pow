@@ -1,3 +1,6 @@
 node_modules
 .DS_StoreThumbs.db
 desktop.ini
+
+# 本地真实凭据配置
+server/config.local.js

@@ -1,5 +1,8 @@
+// 配置模板：复制本文件为 server/config.local.js（未跟踪）并填入真实值
 module.exports = {
   server: { host: '0.0.0.0', port: 8002 },
+  // 会话签名密钥，请填入随机值（如 crypto.randomBytes(32).toString('hex')）
+  appKeys: ['<random-session-signing-key>'],
   mysql: {
     arku: {
       host: '127.0.0.1',

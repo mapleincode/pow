@@ -10,6 +10,29 @@ const modelGet = require('../libs/db').modelGet;
 const repos = modelGet('repos');
 const reposLabels = modelGet('repos_labels');
 
+// 写操作的 userId 一律取自会话，拒绝客户端传入
+function getSessionUserId (ctx) {
+  const userId = ctx.session && ctx.session.user && ctx.session.user.id;
+  if (!userId) {
+    const err = new Error('need to login');
+    err.code = 401;
+    err.status = 401;
+    throw err;
+  }
+  return userId;
+}
+
+// 校验记录归属，防止越权操作他人记录
+function assertOwnership (ctx, data) {
+  const userId = getSessionUserId(ctx);
+  if (String(data.userId) !== String(userId)) {
+    const err = new Error('无权操作该记录');
+    err.code = 403;
+    err.status = 403;
+    throw err;
+  }
+}
+
 module.exports = {
   list: async (ctx) => {
     const userId = ctx.query.userId || 1;
@@ -39,7 +62,7 @@ module.exports = {
   },
   create: async (ctx) => {
     const req = ctx.request;
-    const userId = req.body.userId || 1;
+    const userId = getSessionUserId(ctx);
     const name = req.body.name;
     const count = req.body.count;
     const countUnix = req.body.countUnix;
@@ -82,6 +105,7 @@ module.exports = {
     if (!id || !data) {
       throw new Error('id 无效');
     }
+    assertOwnership(ctx, data);
     data.deleteStatus = 1;
     await data.save();
     ctx.body = {};
@@ -101,6 +125,7 @@ module.exports = {
     if (!id || !data) {
       throw new Error('id 无效');
     }
+    assertOwnership(ctx, data);
 
     if (typeof name === 'string' && name.trim()) {
       data.name = name.trim();

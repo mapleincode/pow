@@ -6,7 +6,9 @@
  */
 const needLoginPaths = [
   '/ddns',
-  '/mock_data'
+  '/mock_data',
+  // 保质期记录写接口（POST/DELETE/PUT /repo/item）必须登录
+  '/repo/item'
 ];
 
 module.exports = async function (ctx, next) {
