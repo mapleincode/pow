@@ -1,6 +1,10 @@
 node_modules
-.DS_StoreThumbs.db
+.DS_Store
+Thumbs.db
 desktop.ini
 
 # 本地真实凭据配置
 server/config.local.js
+
+# 本地密码记录（含敏感凭据，勿提交）
+passwords.local.txt
